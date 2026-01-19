@@ -69,15 +69,15 @@ func (s *Server) Shutdown(ctx context.Context) error {
 func handleRoot(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	ctx := r.Context()
-	
+
 	// Get span from context for tracing
 	span := trace.SpanFromContext(ctx)
 	tracer := otel.Tracer("dm-nkp-gitops-custom-app/server")
-	
+
 	// Create a child span for processing
 	ctx, processSpan := tracer.Start(ctx, "process.request")
 	defer processSpan.End()
-	
+
 	if span.IsRecording() {
 		span.SetAttributes(
 			attribute.String("http.method", r.Method),
@@ -91,34 +91,34 @@ func handleRoot(w http.ResponseWriter, r *http.Request) {
 			attribute.String("handler.type", "root"),
 		)
 	}
-	
+
 	// Log request with structured logging
-	telemetry.LogInfo(ctx, fmt.Sprintf("Received request: method=%s path=%s remote_addr=%s", 
+	telemetry.LogInfo(ctx, fmt.Sprintf("Received request: method=%s path=%s remote_addr=%s",
 		r.Method, r.URL.Path, r.RemoteAddr))
-	
+
 	// Update metrics
 	metrics.IncrementRequestCounter()
 	metrics.IncrementRequestCounterVec(r.Method, "200")
 	metrics.UpdateActiveConnections(1)
-	
+
 	// Simulate some business logic with a trace span
 	ctx, businessSpan := tracer.Start(ctx, "business.logic")
 	businessSpan.SetAttributes(attribute.String("business.operation", "generate_response"))
 	telemetry.LogInfo(ctx, "Processing business logic for root endpoint")
-	
+
 	// Simulate processing time
 	time.Sleep(10 * time.Millisecond)
-	
+
 	businessSpan.End()
-	
+
 	responseBody := `{"message": "Hello from dm-nkp-gitops-custom-app", "version": "0.1.0"}`
-	
+
 	defer func() {
 		duration := time.Since(start)
 		metrics.UpdateRequestDuration(duration)
 		metrics.UpdateActiveConnections(0)
 		metrics.UpdateResponseSize(float64(len(responseBody)))
-		
+
 		// Add span attributes with timing information
 		if span.IsRecording() {
 			span.SetAttributes(
@@ -131,12 +131,12 @@ func handleRoot(w http.ResponseWriter, r *http.Request) {
 				attribute.Float64("processing.duration_ms", float64(duration.Nanoseconds())/1e6),
 			)
 		}
-		
+
 		// Log completion with structured information
 		telemetry.LogInfo(ctx, fmt.Sprintf("Request completed: status=%d duration_ms=%.2f response_size=%d",
 			http.StatusOK, float64(duration.Nanoseconds())/1e6, len(responseBody)))
 	}()
-	
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	_, _ = fmt.Fprint(w, responseBody)
@@ -146,10 +146,10 @@ func handleHealth(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	span := trace.SpanFromContext(ctx)
 	tracer := otel.Tracer("dm-nkp-gitops-custom-app/server")
-	
+
 	ctx, healthSpan := tracer.Start(ctx, "health.check")
 	defer healthSpan.End()
-	
+
 	if span.IsRecording() {
 		span.SetAttributes(
 			attribute.String("http.method", r.Method),
@@ -161,10 +161,10 @@ func handleHealth(w http.ResponseWriter, r *http.Request) {
 			attribute.String("endpoint", "/health"),
 		)
 	}
-	
+
 	// Log health check with structured logging
 	telemetry.LogInfo(ctx, "Health check requested: type=liveness")
-	
+
 	// Perform health checks (simulate)
 	ctx, checkSpan := tracer.Start(ctx, "health.checks.run")
 	checkSpan.SetAttributes(
@@ -174,11 +174,11 @@ func handleHealth(w http.ResponseWriter, r *http.Request) {
 	telemetry.LogInfo(ctx, "Running health checks: component=application status=healthy")
 	time.Sleep(5 * time.Millisecond) // Simulate check time
 	checkSpan.End()
-	
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	_, _ = fmt.Fprint(w, `{"status": "healthy"}`)
-	
+
 	telemetry.LogInfo(ctx, "Health check completed: status=healthy")
 }
 
@@ -186,10 +186,10 @@ func handleReady(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	span := trace.SpanFromContext(ctx)
 	tracer := otel.Tracer("dm-nkp-gitops-custom-app/server")
-	
+
 	ctx, readySpan := tracer.Start(ctx, "readiness.check")
 	defer readySpan.End()
-	
+
 	if span.IsRecording() {
 		span.SetAttributes(
 			attribute.String("http.method", r.Method),
@@ -201,10 +201,10 @@ func handleReady(w http.ResponseWriter, r *http.Request) {
 			attribute.String("endpoint", "/ready"),
 		)
 	}
-	
+
 	// Log readiness check with structured logging
 	telemetry.LogInfo(ctx, "Readiness check requested: type=readiness")
-	
+
 	// Perform readiness checks (simulate)
 	ctx, checkSpan := tracer.Start(ctx, "readiness.checks.run")
 	checkSpan.SetAttributes(
@@ -214,10 +214,10 @@ func handleReady(w http.ResponseWriter, r *http.Request) {
 	telemetry.LogInfo(ctx, "Running readiness checks: component=metrics status=ready")
 	time.Sleep(5 * time.Millisecond) // Simulate check time
 	checkSpan.End()
-	
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	_, _ = fmt.Fprint(w, `{"status": "ready"}`)
-	
+
 	telemetry.LogInfo(ctx, "Readiness check completed: status=ready")
 }

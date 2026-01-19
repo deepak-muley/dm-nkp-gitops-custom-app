@@ -71,11 +71,11 @@ var _ = Describe("Metrics", func() {
 
 		It("should initialize with custom environment variables", func() {
 			// Test that getEnv is called with different values
-			os.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "custom-endpoint:4317")
-			os.Setenv("OTEL_SERVICE_NAME", "custom-service")
+			_ = os.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "custom-endpoint:4317")
+			_ = os.Setenv("OTEL_SERVICE_NAME", "custom-service")
 			defer func() {
-				os.Unsetenv("OTEL_EXPORTER_OTLP_ENDPOINT")
-				os.Unsetenv("OTEL_SERVICE_NAME")
+				_ = os.Unsetenv("OTEL_EXPORTER_OTLP_ENDPOINT")
+				_ = os.Unsetenv("OTEL_SERVICE_NAME")
 			}()
 
 			err := Initialize()
@@ -84,8 +84,8 @@ var _ = Describe("Metrics", func() {
 		})
 
 		It("should use default values when environment variables are not set", func() {
-			os.Unsetenv("OTEL_EXPORTER_OTLP_ENDPOINT")
-			os.Unsetenv("OTEL_SERVICE_NAME")
+			_ = os.Unsetenv("OTEL_EXPORTER_OTLP_ENDPOINT")
+			_ = os.Unsetenv("OTEL_SERVICE_NAME")
 
 			err := Initialize()
 			_ = err // May fail without collector, that's okay

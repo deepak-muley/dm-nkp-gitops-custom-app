@@ -55,7 +55,7 @@ var _ = Describe("Server", func() {
 		It("should create a server with different ports", func() {
 			testSrv1 := New("9000")
 			Expect(testSrv1.httpServer.Addr).To(Equal(":9000"))
-			
+
 			testSrv2 := New("9001")
 			Expect(testSrv2.httpServer.Addr).To(Equal(":9001"))
 
