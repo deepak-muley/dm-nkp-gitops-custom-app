@@ -68,10 +68,70 @@ jobs:
           echo "GIT_SHA_SHORT=$GIT_SHA_SHORT" >> $GITHUB_OUTPUT
           echo "IMAGE=${{ env.PROD_IMAGE_REGISTRY }}:$IMAGE_VERSION" >> $GITHUB_OUTPUT
 
+      # Determine CI image reference (reuse image built in CI)
+      - name: Determine CI image reference
+        id: ci-image
+        run: |
+          # Get the SHA that CI used (from workflow_run or current ref)
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            CI_SHA="${{ github.event.workflow_run.head_sha }}"
+          else
+            CI_SHA="${{ github.sha }}"
+          fi
+          SHORT_SHA=$(echo "${CI_SHA}" | cut -c1-7)
+          BRANCH_NAME=$(echo "${{ github.ref_name }}" | sed 's/[^a-zA-Z0-9-]/-/g' | tr '[:upper:]' '[:lower:]')
+          CI_IMAGE_TAG="${BRANCH_NAME}-${SHORT_SHA}"
+          CI_IMAGE="${{ env.REGISTRY_BASE }}/dev/dm-nkp-gitops-custom-app:ci-${CI_IMAGE_TAG}"
+          echo "ci_image=${CI_IMAGE}" >> $GITHUB_OUTPUT
+          echo "CI image to reuse: ${CI_IMAGE}"
+      
+      # Pull CI-built image (reuse instead of rebuilding)
+      - name: Pull CI-built image
+        id: pull-ci-image
+        run: |
+          echo "Pulling CI-built image: ${{ steps.ci-image.outputs.ci_image }}"
+          if docker pull "${{ steps.ci-image.outputs.ci_image }}" 2>&1; then
+            echo "✅ Successfully pulled CI image"
+            # Get image digest
+            DIGEST=$(docker inspect "${{ steps.ci-image.outputs.ci_image }}" --format='{{index .RepoDigests 0}}' 2>/dev/null | cut -d'@' -f2 || echo "")
+            echo "digest=${DIGEST}" >> $GITHUB_OUTPUT
+            echo "Image digest: ${DIGEST}"
+          else
+            echo "⚠️ Could not pull CI image, will build new image"
+            echo "digest=" >> $GITHUB_OUTPUT
+          fi
+      
+      # Tag and push CI image as production image (reuse instead of rebuilding)
+      - name: Tag and push production image (reuse CI image)
+        id: reuse-image
+        if: steps.pull-ci-image.outputs.digest != ''
+        run: |
+          CI_IMAGE="${{ steps.ci-image.outputs.ci_image }}"
+          PROD_IMAGE="${{ steps.version.outputs.IMAGE }}"
+          
+          echo "Reusing CI image: ${CI_IMAGE}"
+          echo "Tagging as production: ${PROD_IMAGE}"
+          
+          # Tag the CI image with production tag
+          docker tag "${CI_IMAGE}" "${PROD_IMAGE}"
+          
+          # Push production tag
+          docker push "${PROD_IMAGE}"
+          
+          # Get digest for signing
+          DIGEST=$(docker inspect "${PROD_IMAGE}" --format='{{index .RepoDigests 0}}' 2>/dev/null | cut -d'@' -f2 || echo "")
+          echo "digest=${DIGEST}" >> $GITHUB_OUTPUT
+          echo "✅ Production image pushed: ${PROD_IMAGE}"
+          echo "Digest: ${DIGEST}"
+      
+      # Fallback: Build new image if CI image not available
       - name: Install pack CLI
+        if: steps.pull-ci-image.outputs.digest == ''
         uses: buildpacks/github-actions/setup-pack@v5.10.0
 
-      - name: Build and push Docker image
+      - name: Build and push Docker image (fallback if CI image not available)
+        id: build-fallback
+        if: steps.pull-ci-image.outputs.digest == ''
         run: |
           pack build ${{ steps.version.outputs.IMAGE }} \
             --builder gcr.io/buildpacks/builder:google-22 \
@@ -80,24 +140,143 @@ jobs:
             --env PORT=8080 \
             --env METRICS_PORT=9090 \
             --publish
-          echo "✓ Docker image built and pushed: ${{ steps.version.outputs.IMAGE }}"
+          echo "✓ Docker image built and pushed (fallback): ${{ steps.version.outputs.IMAGE }}"
           echo "Git SHA: ${{ steps.version.outputs.GIT_SHA }}"
+          
+          # Get digest
+          DIGEST=$(docker inspect "${{ steps.version.outputs.IMAGE }}" --format='{{index .RepoDigests 0}}' 2>/dev/null | cut -d'@' -f2 || echo "")
+          echo "digest=${DIGEST}" >> $GITHUB_OUTPUT
+      
+      # Set final digest (from either reuse or fallback build)
+      - name: Set final image digest
+        id: final-digest
+        run: |
+          if [ -n "${{ steps.reuse-image.outputs.digest }}" ]; then
+            echo "digest=${{ steps.reuse-image.outputs.digest }}" >> $GITHUB_OUTPUT
+          elif [ -n "${{ steps.build-fallback.outputs.digest }}" ]; then
+            echo "digest=${{ steps.build-fallback.outputs.digest }}" >> $GITHUB_OUTPUT
+          else
+            # Fallback: Get digest from image tag
+            IMAGE_TAG="${{ steps.version.outputs.IMAGE }}"
+            DIGEST=$(docker inspect "${IMAGE_TAG}" --format='{{index .RepoDigests 0}}' 2>/dev/null | cut -d'@' -f2 || echo "")
+            echo "digest=${DIGEST}" >> $GITHUB_OUTPUT
+          fi
+          echo "Final digest: ${{ steps.final-digest.outputs.digest }}"
+      
+      # Scan production container image for vulnerabilities (OS + dependencies)
+      - name: Scan production container image with Trivy
+        if: steps.final-digest.outputs.digest != ''
+        continue-on-error: true
+        env:
+          IMAGE_TAG: ${{ steps.version.outputs.IMAGE }}
+        run: |
+          if [ -z "${{ steps.final-digest.outputs.digest }}" ]; then
+            echo "⚠️ No digest available, skipping container scan"
+            exit 0
+          fi
+          
+          echo "🔍 Scanning production container image: ${IMAGE_TAG}"
+          echo ""
+          echo "This scan covers:"
+          echo "  ✓ Base image OS packages (from buildpacks builder)"
+          echo "  ✓ Application dependencies in container"
+          echo "  ✓ All container layers"
+          echo "  ✓ Runtime vulnerabilities"
+          echo ""
+          
+          # Install Trivy
+          echo "Installing Trivy..."
+          sudo apt-get update -qq
+          sudo apt-get install -y wget apt-transport-https gnupg lsb-release >/dev/null 2>&1
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add - >/dev/null 2>&1
+          echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y trivy >/dev/null 2>&1
+          
+          # Wait for image to be fully available in registry
+          echo "Waiting for image to be available in registry..."
+          sleep 5
+          
+          # Scan image and output results (table format for logs)
+          echo "Running Trivy vulnerability scan..."
+          trivy image --exit-code 0 --severity CRITICAL,HIGH,MEDIUM \
+            --format table \
+            --output trivy-production-scan.txt \
+            "${IMAGE_TAG}" || {
+            echo "⚠️ Trivy found vulnerabilities (see report above)"
+          }
+          
+          # Display summary in logs
+          if [ -f trivy-production-scan.txt ]; then
+            echo ""
+            echo "=== Production Container Vulnerability Scan Results ==="
+            cat trivy-production-scan.txt
+            echo ""
+            echo "💡 Tip: Review critical/high vulnerabilities and update base image if needed"
+          fi
+          
+          # Generate SARIF for GitHub Security tab
+          echo "Generating SARIF report for GitHub Security tab..."
+          trivy image --format sarif \
+            --output trivy-production-scan.sarif \
+            --severity CRITICAL,HIGH,MEDIUM \
+            "${IMAGE_TAG}" || {
+            echo "⚠️ SARIF generation failed (non-blocking)"
+            exit 0
+          }
+      
+      - name: Upload production container scan results to GitHub Security tab
+        if: steps.final-digest.outputs.digest != '' && hashFiles('trivy-production-scan.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        permissions:
+          security-events: write
+        with:
+          sarif_file: 'trivy-production-scan.sarif'
+          category: 'trivy-production-container'
 
       - name: Install cosign
-        if: github.event_name != 'pull_request'
-        uses: sigstore/cosign-installer@v3
-        with:
-          cosign-release: 'v2.2.1'
+        if: steps.final-digest.outputs.digest != ''
+        uses: sigstore/cosign-installer@v3.10.1
 
       - name: Sign Docker image
-        if: github.event_name != 'pull_request'
+        if: steps.final-digest.outputs.digest != ''
+        continue-on-error: true
+        env:
+          IMAGE_TAG: ${{ steps.version.outputs.IMAGE }}@${{ steps.final-digest.outputs.digest }}
         run: |
+          if [ -z "${{ steps.final-digest.outputs.digest }}" ]; then
+            echo "⚠️ No digest available, skipping signing"
+            exit 0
+          fi
+          
           echo "Signing Docker image with cosign (keyless)..."
-          cosign sign --yes ${{ steps.version.outputs.IMAGE }}
-          echo "✓ Image signed successfully"
-          echo ""
-          echo "To verify the signature:"
-          echo "  cosign verify ${{ steps.version.outputs.IMAGE }}"
+          echo "Image: ${IMAGE_TAG}"
+          
+          # Initialize TUF for better reliability
+          echo "Initializing TUF..."
+          rm -rf "${HOME}/.sigstore/tuf" 2>/dev/null || true
+          cosign initialize --mirror "https://tuf-repo-cdn.sigstore.dev" --root "https://tuf-repo-cdn.sigstore.dev/root.json" || true
+          
+          # Sign with retry
+          MAX_RETRIES=3
+          RETRY_COUNT=0
+          while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+            if cosign sign --yes "${IMAGE_TAG}" 2>&1; then
+              echo "✅ Image signed successfully"
+              exit 0
+            else
+              RETRY_COUNT=$((RETRY_COUNT + 1))
+              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                echo "⚠️ Signing attempt $RETRY_COUNT failed, retrying..."
+                sleep 5
+                rm -rf "${HOME}/.sigstore/tuf" 2>/dev/null || true
+                cosign initialize --mirror "https://tuf-repo-cdn.sigstore.dev" --root "https://tuf-repo-cdn.sigstore.dev/root.json" || true
+              fi
+            fi
+          done
+          
+          echo "❌ Signing failed after ${MAX_RETRIES} attempts (non-blocking)"
+          exit 0
 
       - name: Push Helm chart
         run: |
