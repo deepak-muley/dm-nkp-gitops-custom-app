@@ -82,20 +82,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare Dependency-Check args
+        id: dc-args
+        run: |
+          ARGS="--enable-experimental --scan ./ --log DEBUG"
+          if [ -f "suppression.xml" ]; then
+            ARGS="$ARGS --suppression suppression.xml"
+            echo "Using suppression.xml file"
+          else
+            echo "No suppression.xml found, skipping suppression"
+          fi
+          echo "args=$ARGS" >> $GITHUB_OUTPUT
+
       - name: Run Dependency-Check
         uses: dependency-check/Dependency-Check_Action@main
         with:
           path: '.'
           format: 'SARIF'
-          args: >
-            --enable-experimental
-            --scan ./
-            --log DEBUG
-            --suppression suppression.xml
+          args: ${{ steps.dc-args.outputs.args }}
 
       - name: Upload Dependency-Check results
         uses: github/codeql-action/upload-sarif@v4
-        if: always() && hashFiles('./dependency-check/report.sarif') != ''
+        if: hashFiles('./dependency-check/report.sarif') != ''
         with:
           sarif_file: './dependency-check/report.sarif'
           category: 'dependency-check'
@@ -141,10 +149,19 @@ jobs:
 
       - name: Run Grype scan
         run: |
-          grype dir:. --fail-on high --output json --file grype-results.json || {
-            echo "⚠️ Grype found vulnerabilities (non-blocking)"
+          # Run scan and capture exit code
+          if grype dir:. --fail-on high --output json --file grype-results.json; then
+            echo "✓ Grype scan completed successfully"
+          else
+            EXIT_CODE=$?
+            echo "⚠️ Grype found vulnerabilities (exit code: $EXIT_CODE)"
+            # Show summary but don't fail the workflow
+            if [ -f grype-results.json ]; then
+              echo "Scan results saved to grype-results.json"
+            fi
+            # Exit with 0 to not fail the workflow
             exit 0
-          }
+          fi
 
   # Container image scanning (buildpacks for this app)
   container-scan:
