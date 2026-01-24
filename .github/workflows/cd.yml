@@ -1,11 +1,15 @@
 name: CD
 
 on:
+  # Run CD after CI succeeds (quality gate - best practice)
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [master, main]
+  # Tags can trigger immediately (typically created after CI passes)
   push:
     tags:
       - 'v*'
-    branches:
-      - master  # Run CD on pushes to master branch (not PRs)
 
 env:
   APP_NAME: dm-nkp-gitops-custom-app
@@ -19,14 +23,18 @@ env:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-    # Only run on pushes to master branch (not PRs)
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
+    # Run if CI succeeded (workflow_run) or triggered by tag push (push)
+    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'push'
     permissions:
       contents: read
       packages: write
       id-token: write  # Required for keyless signing with cosign
     steps:
       - uses: actions/checkout@v4
+        with:
+          # For workflow_run, checkout the commit that triggered CI
+          # For tag push, use default ref
+          ref: ${{ github.event.workflow_run.head_branch || github.ref }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
