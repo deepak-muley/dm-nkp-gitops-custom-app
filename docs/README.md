@@ -155,6 +155,13 @@ E2E testing, verification, and quality assurance.
 
 ---
 
+### 🔐 [06-SECURITY/](./06-SECURITY/) - Security Scanning
+Security scanning workflow and vulnerability detection.
+
+- **[SECURITY_SCANNING_WORKFLOW.md](./06-SECURITY/SECURITY_SCANNING_WORKFLOW.md)** - Complete guide to security.yaml workflow and scanners
+
+---
+
 ### 🔧 [07-TROUBLESHOOTING/](./07-TROUBLESHOOTING/) - Debugging & Troubleshooting
 Troubleshooting guides for common issues.
 
