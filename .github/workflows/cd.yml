@@ -32,9 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # For workflow_run, checkout the commit that triggered CI
-          # For tag push, use default ref
-          ref: ${{ github.event.workflow_run.head_branch || github.ref }}
+          # workflow_run: checkout the commit that triggered CI; tag push: use the tag
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
