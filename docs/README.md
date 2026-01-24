@@ -1,246 +1,286 @@
-# Documentation Index
+# Documentation Structure
 
-> **📚 Complete documentation for dm-nkp-gitops-custom-app**
+Complete documentation for dm-nkp-gitops-custom-app organized by topic area. With 109+ markdown files, the structure helps you find what you need quickly.
 
----
+## Quick Navigation
 
-## 🚀 Quick Start
+### 🚀 [01-QUICKSTART/](./01-QUICKSTART/) - Start Here
+First steps, quick guides, and setup summaries.
 
-| Document | Description | Time |
-|----------|-------------|------|
-| [Quick Start](QUICK_START.md) | Build and run locally | 5 min |
-| [OpenTelemetry Quick Start](OPENTELEMETRY_QUICK_START.md) | Deploy observability stack | 15 min |
-| [E2E Demo](E2E_DEMO.md) | Full end-to-end demo | 20 min |
-
-**Recommended first read**: Start with the [Core Application & Telemetry](../README.md#core-application--telemetry) section in the main README.
-
----
-
-## 📖 Documentation by Topic
-
-### 🔭 Observability & Monitoring
-
-| Document | Description |
-|----------|-------------|
-| [Grafana Beginner Guide](GRAFANA_BEGINNER_GUIDE.md) ⭐ | Understanding dashboards, datasources, and auto-discovery |
-| [Grafana Dashboard Queries](grafana-dashboard-queries.md) | All PromQL, LogQL, TraceQL queries with architecture diagrams |
-| [OpenTelemetry Workflow](opentelemetry-workflow.md) | Complete telemetry data flow |
-| [OpenTelemetry Standard Practices](opentelemetry-standard-practices.md) | Best practices for OTel |
-| [Troubleshooting Logs & Traces](troubleshooting-logs-traces.md) | Debug missing data in Grafana |
-
-### 📊 Log Collection
-
-| Document | Description |
-|----------|-------------|
-| [Duplicate Log Collection](DUPLICATE_LOG_COLLECTION.md) ⚠️ | Avoid duplicate logs (OTel vs Logging Operator) |
-| [Logging Operator Default Behavior](LOGGING_OPERATOR_DEFAULT_BEHAVIOR.md) | How FluentBit/Fluentd collect logs |
-| [OTel Collector for Logs](why-otel-collector-not-enough-for-logs.md) | Why you might need both |
-| [OTLP Logs Standard Approach](otlp-logs-standard-approach.md) | Loki 3.0+ OTLP ingestion |
-
-### 🚀 Deployment & Operations
-
-| Document | Description |
-|----------|-------------|
-| [Deployment Guide](DEPLOYMENT_GUIDE.md) | Production deployment |
-| [Helm Chart Installation](HELM_CHART_INSTALLATION_REFERENCE.md) | Helm chart reference |
-| [Platform Dependencies](PLATFORM_DEPENDENCIES.md) | What platform provides |
-| [NKP Deployment](NKP_DEPLOYMENT.md) | Nutanix NKP specifics |
-
-### 🧪 Testing
-
-| Document | Description |
-|----------|-------------|
-| [E2E Quick Reference](E2E_QUICK_REFERENCE.md) | Quick E2E test commands |
-| [Running E2E Tests Locally](RUNNING_E2E_TESTS_LOCALLY.md) | Detailed E2E guide |
-| [Testing Guide](testing.md) | All testing approaches |
-
-### 🔄 CI/CD
-
-| Document | Description |
-|----------|-------------|
-| [CI/CD Pipeline](cicd-pipeline.md) | Complete pipeline overview |
-| [GitHub Actions Reference](github-actions-reference.md) | All workflows documented |
-| [GitHub Actions Setup](github-actions-setup.md) | Setup guide |
-
-### 🔒 Security
-
-| Document | Description |
-|----------|-------------|
-| [Security Guide](security.md) | Security practices |
-| [Image Signing](image-signing.md) | Cosign setup and signing |
-| [OpenSSF Scorecard](openssf-scorecard.md) | Security scorecard |
-| [Production Ready Checklist](production-ready-checklist.md) | Pre-production checklist |
-
-### 🛠️ Development
-
-| Document | Description |
-|----------|-------------|
-| [Development Guide](development.md) | Local development setup |
-| [Metrics Documentation](metrics.md) | Available metrics |
-| [Buildpacks Guide](buildpacks.md) | Container builds |
-| [Pre-commit Setup](pre-commit-setup.md) | Code quality hooks |
-
-### 🏗️ Architecture
-
-| Document | Description |
-|----------|-------------|
-| [Architecture Decision Records](adr/) | Technical decisions |
-| [Model Repository Template](model-repository-template.md) | Replicate this setup |
-| [Replication Checklist](REPLICATION_CHECKLIST.md) | Step-by-step replication |
-| [Manifests vs Helm](manifests-vs-helm.md) | Deployment approaches |
-
-### 📦 Platform Integration
-
-| Document | Description |
-|----------|-------------|
-| [Gateway API Path-Based Routing](gateway-api-path-based-routing.md) | HTTPRoute configuration |
-| [Let's Encrypt Gateway API Setup](lets-encrypt-gateway-api-setup.md) | TLS with cert-manager |
-| [OTel Collector Multiple Receivers](otel-collector-multiple-receivers.md) | Advanced collector config |
+- **[README.md](./01-QUICKSTART/README.md)** - Project overview
+- **[QUICK_START.md](./01-QUICKSTART/QUICK_START.md)** - Get started in 5 minutes
+- **[README_OBSERVABILITY.md](./01-QUICKSTART/README_OBSERVABILITY.md)** - Observability quick intro
+- **[ACCESS_INSTRUCTIONS.md](./01-QUICKSTART/ACCESS_INSTRUCTIONS.md)** - How to access the system
+- **[COMPLETE_SETUP_SUMMARY.md](./01-QUICKSTART/COMPLETE_SETUP_SUMMARY.md)** - Full setup overview
+- **[SETUP_COMPLETE.md](./01-QUICKSTART/SETUP_COMPLETE.md)** - Setup verification
 
 ---
 
-## 🎯 Quick Reference by Task
+### 🚀 [02-CI_CD/](./02-CI_CD/) - Continuous Integration & Deployment
+GitHub Actions, artifact signing, and pipeline automation.
 
-**"I want to..."**
+**Setup & Configuration:**
+- **[CI_CD_TEMPLATE.md](./02-CI_CD/CI_CD_TEMPLATE.md)** - CI/CD template for your projects
+- **[cicd-pipeline.md](./02-CI_CD/cicd-pipeline.md)** - Pipeline overview
+- **[cicd-checklist.md](./02-CI_CD/cicd-checklist.md)** - Pre-deployment checklist
 
-| Task | Read This |
-|------|-----------|
-| Get started quickly | [Quick Start](QUICK_START.md) → [E2E Demo](E2E_DEMO.md) |
-| Understand monitoring | [Grafana Beginner Guide](GRAFANA_BEGINNER_GUIDE.md) |
-| See all dashboard queries | [Grafana Dashboard Queries](grafana-dashboard-queries.md) |
-| Deploy to production | [Deployment Guide](DEPLOYMENT_GUIDE.md) |
-| Run E2E tests | `./scripts/e2e-demo-otel.sh` or `make e2e-tests` |
-| Troubleshoot missing data | [Troubleshooting Logs & Traces](troubleshooting-logs-traces.md) |
-| Avoid duplicate logs | [Duplicate Log Collection](DUPLICATE_LOG_COLLECTION.md) |
-| Set up CI/CD | [GitHub Actions Setup](github-actions-setup.md) |
-| Replicate this setup | [Model Repository Template](model-repository-template.md) |
+**GitHub Actions:**
+- **[github-actions-reference.md](./02-CI_CD/github-actions-reference.md)** - Actions reference
+- **[github-actions-setup.md](./02-CI_CD/github-actions-setup.md)** - Setup guide
+- **[github-actions-summary.md](./02-CI_CD/github-actions-summary.md)** - Summary
+
+**Artifact Management:**
+- **[image-signing.md](./02-CI_CD/image-signing.md)** - Docker image signing with Cosign
+- **[commit-signing.md](./02-CI_CD/commit-signing.md)** - Git commit signing
+- **[ghcr-artifacts.md](./02-CI_CD/ghcr-artifacts.md)** - GHCR artifact management
+- **[local-testing-signing.md](./02-CI_CD/local-testing-signing.md)** - Test signing locally
+
+**Repository Management:**
+- **[dependabot-auto-merge.md](./02-CI_CD/dependabot-auto-merge.md)** - Auto-merge Dependabot updates
+- **[branch-protection.md](./02-CI_CD/branch-protection.md)** - Branch protection rules
+- **[openssf-scorecard.md](./02-CI_CD/openssf-scorecard.md)** - Security scorecard
+
+**Consistency:**
+- **[CI_CD_ALIGNMENT_NOTES.md](./02-CI_CD/CI_CD_ALIGNMENT_NOTES.md)** - Alignment with other repos
+- **[CI_CD_CONSISTENCY.md](./02-CI_CD/CI_CD_CONSISTENCY.md)** - Consistency guidelines
 
 ---
 
-## 📊 Architecture Diagrams
+### 🚢 [03-DEPLOYMENT/](./03-DEPLOYMENT/) - Deployment & Infrastructure
+Helm charts, Kubernetes, and production deployment.
 
-### Observability Flow
+**Core Deployment:**
+- **[DEPLOYMENT_GUIDE.md](./03-DEPLOYMENT/DEPLOYMENT_GUIDE.md)** - Full deployment guide
+- **[deployment.md](./03-DEPLOYMENT/deployment.md)** - Deployment procedures
+- **[helm-deployment.md](./03-DEPLOYMENT/helm-deployment.md)** - Helm chart deployment
+- **[NKP_DEPLOYMENT.md](./03-DEPLOYMENT/NKP_DEPLOYMENT.md)** - NKP-specific deployment
+
+**Helm & Configuration:**
+- **[HELM_CHART_INSTALLATION_REFERENCE.md](./03-DEPLOYMENT/HELM_CHART_INSTALLATION_REFERENCE.md)** - Helm installation
+- **[manifests-vs-helm.md](./03-DEPLOYMENT/manifests-vs-helm.md)** - Helm vs raw manifests
+
+**Infrastructure:**
+- **[lets-encrypt-gateway-api-setup.md](./03-DEPLOYMENT/lets-encrypt-gateway-api-setup.md)** - SSL/TLS setup
+- **[gateway-api-path-based-routing.md](./03-DEPLOYMENT/gateway-api-path-based-routing.md)** - Routing configuration
+
+**Dependencies:**
+- **[PLATFORM_DEPENDENCIES.md](./03-DEPLOYMENT/PLATFORM_DEPENDENCIES.md)** - Platform requirements
+- **[PLATFORM_HELM_CHART_DEPENDENCIES.md](./03-DEPLOYMENT/PLATFORM_HELM_CHART_DEPENDENCIES.md)** - Helm dependencies
+
+---
+
+### 📊 [04-OBSERVABILITY/](./04-OBSERVABILITY/) - Monitoring & Observability (LARGEST SECTION)
+Observability stack with OpenTelemetry, Grafana, and Loki.
+
+**Observability Stack Overview:**
+- **[OBSERVABILITY_STACK_COMPLETE.md](./04-OBSERVABILITY/OBSERVABILITY_STACK_COMPLETE.md)** - Full stack guide
+- **[OBSERVABILITY_STACK_CLARIFICATION.md](./04-OBSERVABILITY/OBSERVABILITY_STACK_CLARIFICATION.md)** - Architecture clarification
+- **[OBSERVABILITY_COMPLETE.md](./04-OBSERVABILITY/OBSERVABILITY_COMPLETE.md)** - Complete setup
+- **[observability-setup.md](./04-OBSERVABILITY/observability-setup.md)** - Setup guide
+- **[observability-quick-reference.md](./04-OBSERVABILITY/observability-quick-reference.md)** - Quick reference
+
+**OpenTelemetry & OTEL:**
+- **[OPENTELEMETRY_QUICK_START.md](./04-OBSERVABILITY/OPENTELEMETRY_QUICK_START.md)** - Quick start
+- **[OPENTELEMETRY_OPERATOR_COMPONENTS.md](./04-OBSERVABILITY/OPENTELEMETRY_OPERATOR_COMPONENTS.md)** - Components
+- **[opentelemetry-workflow.md](./04-OBSERVABILITY/opentelemetry-workflow.md)** - Workflow
+- **[opentelemetry-standard-practices.md](./04-OBSERVABILITY/opentelemetry-standard-practices.md)** - Best practices
+- **[opentelemetry-quick-reference.md](./04-OBSERVABILITY/opentelemetry-quick-reference.md)** - Reference
+- **[otel-collector-multiple-receivers.md](./04-OBSERVABILITY/otel-collector-multiple-receivers.md)** - Collector setup
+- **[otlp-grpc-vs-http.md](./04-OBSERVABILITY/otlp-grpc-vs-http.md)** - Protocol comparison
+- **[otlp-logs-standard-approach.md](./04-OBSERVABILITY/otlp-logs-standard-approach.md)** - Logs standard
+
+**Grafana:**
+- **[GRAFANA_DASHBOARDS_COMPLETE.md](./04-OBSERVABILITY/GRAFANA_DASHBOARDS_COMPLETE.md)** - Complete guide
+- **[GRAFANA_DASHBOARDS_SETUP.md](./04-OBSERVABILITY/GRAFANA_DASHBOARDS_SETUP.md)** - Setup
+- **[GRAFANA_BEGINNER_GUIDE.md](./04-OBSERVABILITY/GRAFANA_BEGINNER_GUIDE.md)** - Beginner guide
+- **[grafana.md](./04-OBSERVABILITY/grafana.md)** - Grafana reference
+- **[grafana-dashboard-queries.md](./04-OBSERVABILITY/grafana-dashboard-queries.md)** - Query reference
+- **[grafana-dashboard-fixes.md](./04-OBSERVABILITY/grafana-dashboard-fixes.md)** - Troubleshooting
+
+**Logging Operator:**
+- **[logging-operator-setup.md](./04-OBSERVABILITY/logging-operator-setup.md)** - Setup
+- **[logging-operator-fixes.md](./04-OBSERVABILITY/logging-operator-fixes.md)** - Troubleshooting
+- **[LOGGING_OPERATOR_EXPLANATION.md](./04-OBSERVABILITY/LOGGING_OPERATOR_EXPLANATION.md)** - Explanation
+- **[LOGGING_OPERATOR_DEFAULT_BEHAVIOR.md](./04-OBSERVABILITY/LOGGING_OPERATOR_DEFAULT_BEHAVIOR.md)** - Behavior
+- **[LOGGING_OPERATOR_AND_PLATFORM_DEPENDENCIES.md](./04-OBSERVABILITY/LOGGING_OPERATOR_AND_PLATFORM_DEPENDENCIES.md)** - Dependencies
+- **[LOGGING_OPERATOR_AND_PLATFORM_DEPENDENCIES_SUMMARY.md](./04-OBSERVABILITY/LOGGING_OPERATOR_AND_PLATFORM_DEPENDENCIES_SUMMARY.md)** - Summary
+
+**Logs & Traces:**
+- **[stdout-stderr-logs-to-loki.md](./04-OBSERVABILITY/stdout-stderr-logs-to-loki.md)** - Stdout/stderr to Loki
+- **[capturing-stdout-stderr-with-otel.md](./04-OBSERVABILITY/capturing-stdout-stderr-with-otel.md)** - Capture logs with OTEL
+- **[capturing-stdout-stderr-implementation.md](./04-OBSERVABILITY/capturing-stdout-stderr-implementation.md)** - Implementation details
+- **[filelog-filtering-scope.md](./04-OBSERVABILITY/filelog-filtering-scope.md)** - Log filtering
+- **[DUPLICATE_LOG_COLLECTION.md](./04-OBSERVABILITY/DUPLICATE_LOG_COLLECTION.md)** - Avoid duplicates
+
+**Architecture:**
+- **[WHY_SEPARATE_OBSERVABILITY_STACK.md](./04-OBSERVABILITY/WHY_SEPARATE_OBSERVABILITY_STACK.md)** - Architecture rationale
+- **[why-otel-collector-not-enough-for-logs.md](./04-OBSERVABILITY/why-otel-collector-not-enough-for-logs.md)** - Design decisions
+- **[metrics.md](./04-OBSERVABILITY/metrics.md)** - Metrics reference
+
+**Images:**
+- **[images/](./04-OBSERVABILITY/images/)** - Grafana dashboards screenshots
+
+---
+
+### 🔧 [05-INFRASTRUCTURE/](./05-INFRASTRUCTURE/) - Setup & Configuration
+Infrastructure setup, tools, and environment configuration.
+
+- **[buildpacks.md](./05-INFRASTRUCTURE/buildpacks.md)** - Cloud Native Buildpacks
+- **[PACK_BUILD_OPTIMIZATION.md](./05-INFRASTRUCTURE/PACK_BUILD_OPTIMIZATION.md)** - Pack optimization
+- **[pre-commit-setup.md](./05-INFRASTRUCTURE/pre-commit-setup.md)** - Pre-commit hooks
+- **[pat-setup.md](./05-INFRASTRUCTURE/pat-setup.md)** - Personal access token setup
+- **[nodejs-setup.md](./05-INFRASTRUCTURE/nodejs-setup.md)** - Node.js setup
+- **[golangci-lint-setup.md](./05-INFRASTRUCTURE/golangci-lint-setup.md)** - Linter setup
+- **[FIX_GO_INSTALLATION.md](./05-INFRASTRUCTURE/FIX_GO_INSTALLATION.md)** - Go installation fixes
+- **[GO_FIX_INSTRUCTIONS.md](./05-INFRASTRUCTURE/GO_FIX_INSTRUCTIONS.md)** - Go fixes
+
+---
+
+### ✅ [06-TESTING/](./06-TESTING/) - Testing & Verification
+E2E testing, verification, and quality assurance.
+
+**E2E Testing:**
+- **[E2E_QUICK_REFERENCE.md](./06-TESTING/E2E_QUICK_REFERENCE.md)** - Quick reference
+- **[RUNNING_E2E_TESTS.md](./06-TESTING/RUNNING_E2E_TESTS.md)** - How to run tests
+- **[RUNNING_E2E_TESTS_LOCALLY.md](./06-TESTING/RUNNING_E2E_TESTS_LOCALLY.md)** - Local testing
+- **[E2E_DEMO.md](./06-TESTING/E2E_DEMO.md)** - Demo walkthrough
+- **[E2E_TESTING_UPDATE.md](./06-TESTING/E2E_TESTING_UPDATE.md)** - Updates
+- **[E2E_UPDATE_SUMMARY.md](./06-TESTING/E2E_UPDATE_SUMMARY.md)** - Summary
+
+**Verification & Quality:**
+- **[verification.md](./06-TESTING/verification.md)** - Verification procedures
+- **[testing.md](./06-TESTING/testing.md)** - Testing guide
+- **[verify-grafana-dashboards.md](./06-TESTING/verify-grafana-dashboards.md)** - Dashboard verification
+- **[production-ready-checklist.md](./06-TESTING/production-ready-checklist.md)** - Production checklist
+
+---
+
+### 🔧 [07-TROUBLESHOOTING/](./07-TROUBLESHOOTING/) - Debugging & Troubleshooting
+Troubleshooting guides for common issues.
+
+- **[TROUBLESHOOTING.md](./07-TROUBLESHOOTING/TROUBLESHOOTING.md)** - Main troubleshooting guide
+- **[troubleshooting-logs-traces.md](./07-TROUBLESHOOTING/troubleshooting-logs-traces.md)** - Logs & traces troubleshooting
+- **[KIND_METALLB_LIMITATIONS.md](./07-TROUBLESHOOTING/KIND_METALLB_LIMITATIONS.md)** - Kind/Metallb issues
+- **[markdownlint-fixes.md](./07-TROUBLESHOOTING/markdownlint-fixes.md)** - Markdown linting
+- **[HEALTH_ENDPOINTS_EXPLAINED.md](./07-TROUBLESHOOTING/HEALTH_ENDPOINTS_EXPLAINED.md)** - Health checks
+- **[MIGRATION_SUMMARY.md](./07-TROUBLESHOOTING/MIGRATION_SUMMARY.md)** - Migration info
+
+---
+
+### 📚 [08-LEARNING/](./08-LEARNING/) - Learning Resources
+Educational guides and reference materials.
+
+- **[agents.md](./08-LEARNING/agents.md)** - AI agents guide
+- **[development.md](./08-LEARNING/development.md)** - Development guide
+- **[workflow.md](./08-LEARNING/workflow.md)** - Workflow patterns
+- **[blog-otel-observability.md](./08-LEARNING/blog-otel-observability.md)** - Blog: OpenTelemetry observability
+- **[model-repository-template.md](./08-LEARNING/model-repository-template.md)** - Repository template
+- **[why-no-agent-needed.md](./08-LEARNING/why-no-agent-needed.md)** - Architecture explanation
+- **[REPLICATION_CHECKLIST.md](./08-LEARNING/REPLICATION_CHECKLIST.md)** - Replication guide
+- **[COMPLETE_WORKFLOW.md](./08-LEARNING/COMPLETE_WORKFLOW.md)** - Complete workflow
+
+---
+
+### 📋 [09-GOVERNANCE/](./09-GOVERNANCE/) - Repository Governance
+Repository management and governance.
+
+- **[security.md](./09-GOVERNANCE/security.md)** - Security policies
+- **[github-roles.md](./09-GOVERNANCE/github-roles.md)** - GitHub roles
+
+---
+
+### 📖 [10-REFERENCE/](./10-REFERENCE/) - Reference & Architecture
+Reference materials and architecture decisions.
+
+**Reference:**
+- **[DOCUMENTATION_CONSOLIDATION.md](./10-REFERENCE/DOCUMENTATION_CONSOLIDATION.md)** - Consolidation notes
+- **[DOCUMENTATION_ORGANIZATION.md](./10-REFERENCE/DOCUMENTATION_ORGANIZATION.md)** - Organization notes
+- **[NKP_COMPATIBILITY_CHECK.md](./10-REFERENCE/NKP_COMPATIBILITY_CHECK.md)** - NKP compatibility
+- **[NAMESPACE_PLATFORM_FOOTPRINT_DASHBOARD.md](./10-REFERENCE/NAMESPACE_PLATFORM_FOOTPRINT_DASHBOARD.md)** - Namespace dashboard
+
+**Media & Recording:**
+- **[VIDEO_DEMO_SCRIPT.md](./10-REFERENCE/VIDEO_DEMO_SCRIPT.md)** - Demo script
+- **[VIDEO_RECORDING_CHECKLIST.md](./10-REFERENCE/VIDEO_RECORDING_CHECKLIST.md)** - Recording checklist
+
+**Architecture Decision Records:**
+- **[adr/](./10-REFERENCE/adr/)** - ADR directory
+  - 0001 - Record architecture decisions
+  - 0002 - Use Cloud Native Buildpacks
+  - 0003 - Immutable versioning
+  - 0004 - Registry path separation
+
+---
+
+## Documentation by Use Case
+
+### I'm New Here
+1. Start with [01-QUICKSTART/README.md](./01-QUICKSTART/README.md)
+2. Read [01-QUICKSTART/QUICK_START.md](./01-QUICKSTART/QUICK_START.md)
+3. Explore [01-QUICKSTART/README_OBSERVABILITY.md](./01-QUICKSTART/README_OBSERVABILITY.md)
+
+### I'm Setting Up CI/CD
+1. [02-CI_CD/CI_CD_TEMPLATE.md](./02-CI_CD/CI_CD_TEMPLATE.md) - Copy template
+2. [02-CI_CD/cicd-pipeline.md](./02-CI_CD/cicd-pipeline.md) - Understand pipeline
+3. [02-CI_CD/github-actions-setup.md](./02-CI_CD/github-actions-setup.md) - Setup actions
+
+### I'm Deploying to Production
+1. [03-DEPLOYMENT/DEPLOYMENT_GUIDE.md](./03-DEPLOYMENT/DEPLOYMENT_GUIDE.md) - Full guide
+2. [06-TESTING/production-ready-checklist.md](./06-TESTING/production-ready-checklist.md) - Checklist
+3. [09-GOVERNANCE/security.md](./09-GOVERNANCE/security.md) - Security
+
+### I'm Setting Up Observability
+1. [04-OBSERVABILITY/OBSERVABILITY_STACK_COMPLETE.md](./04-OBSERVABILITY/OBSERVABILITY_STACK_COMPLETE.md) - Full guide
+2. [04-OBSERVABILITY/OPENTELEMETRY_QUICK_START.md](./04-OBSERVABILITY/OPENTELEMETRY_QUICK_START.md) - OTEL start
+3. [04-OBSERVABILITY/GRAFANA_DASHBOARDS_SETUP.md](./04-OBSERVABILITY/GRAFANA_DASHBOARDS_SETUP.md) - Grafana
+
+### I'm Debugging Issues
+1. [07-TROUBLESHOOTING/TROUBLESHOOTING.md](./07-TROUBLESHOOTING/TROUBLESHOOTING.md) - Main guide
+2. [07-TROUBLESHOOTING/troubleshooting-logs-traces.md](./07-TROUBLESHOOTING/troubleshooting-logs-traces.md) - Logs troubleshooting
+3. [04-OBSERVABILITY/grafana-dashboard-fixes.md](./04-OBSERVABILITY/grafana-dashboard-fixes.md) - Dashboard issues
+
+### I'm Running E2E Tests
+1. [06-TESTING/RUNNING_E2E_TESTS.md](./06-TESTING/RUNNING_E2E_TESTS.md) - How to run
+2. [06-TESTING/E2E_QUICK_REFERENCE.md](./06-TESTING/E2E_QUICK_REFERENCE.md) - Quick ref
+3. [06-TESTING/RUNNING_E2E_TESTS_LOCALLY.md](./06-TESTING/RUNNING_E2E_TESTS_LOCALLY.md) - Local testing
+
+---
+
+## Folder Organization
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        dm-nkp-gitops-custom-app                             │
-│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐             │
-│  │  OTel Metrics   │  │   OTel Logs     │  │  OTel Traces    │             │
-│  └────────┬────────┘  └────────┬────────┘  └────────┬────────┘             │
-│           └────────────────────┼────────────────────┘                       │
-│                                │ OTLP (gRPC :4317)                          │
-└────────────────────────────────┼────────────────────────────────────────────┘
-                                 │
-                                 ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│                      OpenTelemetry Collector                               │
-│   Receivers: otlp (gRPC :4317, HTTP :4318)                                 │
-│   Processors: batch, resource                                              │
-│   Exporters: prometheus, otlphttp/loki, otlp/tempo                         │
-└─────────────┬──────────────────────┬──────────────────────┬────────────────┘
-              │                      │                      │
-              ▼                      ▼                      ▼
-┌─────────────────────┐  ┌─────────────────────┐  ┌─────────────────────┐
-│     Prometheus      │  │    Loki 3.0+        │  │       Tempo         │
-│     (port 9090)     │  │  (gateway :80)      │  │   (port 3200/4317)  │
-└──────────┬──────────┘  └──────────┬──────────┘  └──────────┬──────────┘
-           └────────────────────────┼────────────────────────┘
-                                    ▼
-                    ┌───────────────────────────────┐
-                    │           Grafana             │
-                    │         (port 3000)           │
-                    │   Dashboards: Metrics, Logs,  │
-                    │               Traces          │
-                    └───────────────────────────────┘
-```
-
-### Log Collection (Dual Path)
-
-```
-┌───────────────────────────────────────────────────────────────────────────┐
-│                        Application                                         │
-│   telemetry.LogInfo(ctx, "message")                                       │
-│   → OTLP (OTel SDK)                    → stdout/stderr (for FluentBit)    │
-└───────────────┬────────────────────────────────────┬──────────────────────┘
-                │                                    │
-                ▼                                    ▼
-┌───────────────────────────┐        ┌───────────────────────────────────────┐
-│   OTel Collector          │        │   Logging Operator (FluentBit)        │
-│   Labels:                 │        │   Labels:                             │
-│   - service_name          │        │   - namespace, pod, container         │
-│   - severity_text         │        │   - app_kubernetes_io_name            │
-└─────────────┬─────────────┘        └──────────────────┬────────────────────┘
-              │ /otlp/v1/logs                           │ /loki/api/v1/push
-              └────────────────────┬───────────────────┘
-                                   ▼
-                   ┌───────────────────────────────┐
-                   │         Loki 3.0+             │
-                   │                               │
-                   │  OTLP: {service_name="..."}   │
-                   │  FluentBit: {namespace="..."}  │
-                   └───────────────────────────────┘
+docs/
+├── 01-QUICKSTART/         (6 files)  - Entry point
+├── 02-CI_CD/              (18 files) - Pipelines & artifacts
+├── 03-DEPLOYMENT/         (10 files) - Helm & Kubernetes
+├── 04-OBSERVABILITY/      (39 files) - Largest section (otel, grafana, logging)
+├── 05-INFRASTRUCTURE/     (8 files)  - Setup & tools
+├── 06-TESTING/            (10 files) - E2E & verification
+├── 07-TROUBLESHOOTING/    (6 files)  - Debugging guides
+├── 08-LEARNING/           (8 files)  - Educational resources
+├── 09-GOVERNANCE/         (2 files)  - Security & governance
+└── 10-REFERENCE/          (6+ files) - ADR & meta docs
 ```
 
 ---
 
-## ⚠️ Deprecated Documents (Don't Read)
+## Documentation Stats
 
-These documents are outdated or have been consolidated into the documents above:
-
-### Historical/Summary Docs (Skip)
-
-- `COMPLETE_SETUP_SUMMARY.md`, `COMPLETE_WORKFLOW.md`, `SETUP_COMPLETE.md`
-- `MIGRATION_SUMMARY.md`, `DOCUMENTATION_ORGANIZATION.md`, `DOCUMENTATION_CONSOLIDATION.md`
-- `E2E_TESTING_UPDATE.md`, `E2E_UPDATE_SUMMARY.md`
-- `OBSERVABILITY_COMPLETE.md`, `OBSERVABILITY_STACK_COMPLETE.md`, `OBSERVABILITY_STACK_CLARIFICATION.md`
-- `LOGGING_OPERATOR_AND_PLATFORM_DEPENDENCIES.md`, `LOGGING_OPERATOR_AND_PLATFORM_DEPENDENCIES_SUMMARY.md`
-- `LOGGING_OPERATOR_EXPLANATION.md`, `logging-operator-fixes.md`
-
-### Consolidated Docs
-
-- `README_OBSERVABILITY.md` → Consolidated into [OpenTelemetry Quick Start](OPENTELEMETRY_QUICK_START.md)
-- `GRAFANA_DASHBOARDS_SETUP.md`, `GRAFANA_DASHBOARDS_COMPLETE.md` → Consolidated into [Grafana Beginner Guide](GRAFANA_BEGINNER_GUIDE.md)
-- `grafana-dashboard-fixes.md` → Consolidated into [Grafana Dashboard Queries](grafana-dashboard-queries.md)
-- `RUNNING_E2E_TESTS.md` → Duplicate of [Running E2E Tests Locally](RUNNING_E2E_TESTS_LOCALLY.md)
-
-### Internal/Meta Docs (Skip)
-
-- `markdownlint-fixes.md`, `VIDEO_DEMO_SCRIPT.md`, `VIDEO_RECORDING_CHECKLIST.md`
-- `WHY_SEPARATE_OBSERVABILITY_STACK.md`, `why-no-agent-needed.md`
+- **Total Docs:** 109+ markdown files
+- **Organized into:** 10 categories
+- **Largest Category:** 04-OBSERVABILITY (39 files)
+- **Status:** Complete and organized ✅
 
 ---
 
-## 🎓 Recommended Learning Path
+## Quick Search
 
-**For beginners (total ~60 min):**
-
-1. **[Quick Start](QUICK_START.md)** (5 min) - Get running locally
-2. **[Core App & Telemetry](../README.md#core-application--telemetry)** (10 min) - Understand the app
-3. **[Grafana Beginner Guide](GRAFANA_BEGINNER_GUIDE.md)** (15 min) - Learn dashboards
-4. **[OpenTelemetry Quick Start](OPENTELEMETRY_QUICK_START.md)** (10 min) - Deploy stack
-5. **[E2E Demo](E2E_DEMO.md)** (15 min) - See it all working
-6. **[Grafana Dashboard Queries](grafana-dashboard-queries.md)** (5 min) - Reference queries
-
----
-
-## 📝 Key Scripts
-
-| Script | Description |
-|--------|-------------|
-| `./scripts/e2e-demo-otel.sh` | Full E2E demo with OpenTelemetry stack |
-| `./scripts/debug-logs-traces.sh` | Debug missing logs/traces |
-| `./scripts/generate-load.sh` | Generate test traffic |
-| `make e2e-tests` | Run automated E2E tests |
-
----
-
-## 💡 Tips
-
-1. **Start with E2E Demo** - `./scripts/e2e-demo-otel.sh` sets up everything
-2. **Use architecture diagrams** - Found in [Grafana Dashboard Queries](grafana-dashboard-queries.md)
-3. **Check troubleshooting** - [Troubleshooting Logs & Traces](troubleshooting-logs-traces.md) if data missing
-4. **Understand dual log paths** - [Duplicate Log Collection](DUPLICATE_LOG_COLLECTION.md) explains FluentBit vs OTLP
-
----
-
-**Questions?** Check [Troubleshooting Guide](TROUBLESHOOTING.md) or open an issue.
+| Need | File |
+|------|------|
+| Getting started | [01-QUICKSTART/QUICK_START.md](./01-QUICKSTART/QUICK_START.md) |
+| CI/CD setup | [02-CI_CD/CI_CD_TEMPLATE.md](./02-CI_CD/CI_CD_TEMPLATE.md) |
+| Deployment | [03-DEPLOYMENT/DEPLOYMENT_GUIDE.md](./03-DEPLOYMENT/DEPLOYMENT_GUIDE.md) |
+| Observability | [04-OBSERVABILITY/OBSERVABILITY_STACK_COMPLETE.md](./04-OBSERVABILITY/OBSERVABILITY_STACK_COMPLETE.md) |
+| Setup tools | [05-INFRASTRUCTURE/pre-commit-setup.md](./05-INFRASTRUCTURE/pre-commit-setup.md) |
+| E2E testing | [06-TESTING/RUNNING_E2E_TESTS.md](./06-TESTING/RUNNING_E2E_TESTS.md) |
+| Troubleshooting | [07-TROUBLESHOOTING/TROUBLESHOOTING.md](./07-TROUBLESHOOTING/TROUBLESHOOTING.md) |
+| Architecture | [10-REFERENCE/adr/](./10-REFERENCE/adr/) |
