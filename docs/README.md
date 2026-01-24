@@ -261,6 +261,7 @@ docs/
 ├── 03-DEPLOYMENT/         (10 files) - Helm & Kubernetes
 ├── 04-OBSERVABILITY/      (39 files) - Largest section (otel, grafana, logging)
 ├── 05-INFRASTRUCTURE/     (8 files)  - Setup & tools
+├── 06-SECURITY/           (1 file)   - Security scanning workflow
 ├── 06-TESTING/            (10 files) - E2E & verification
 ├── 07-TROUBLESHOOTING/    (6 files)  - Debugging guides
 ├── 08-LEARNING/           (8 files)  - Educational resources
