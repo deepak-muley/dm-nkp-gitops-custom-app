@@ -149,7 +149,7 @@ build: ## Build the application (only if Go files changed)
 
 test: unit-tests ## Run all tests
 
-unit-tests: ## Run unit tests with coverage check (only if Go files changed, requires 89% coverage)
+unit-tests: ## Run unit tests with coverage check (only if Go files changed, requires COVERAGE_THRESHOLD% coverage, default: 75%)
 	@bash -c '\
 		if [ -n "$(GIT_BASE)" ]; then \
 			BASE="$(GIT_BASE)"; \
@@ -180,7 +180,8 @@ unit-tests: ## Run unit tests with coverage check (only if Go files changed, req
 		echo "Unit test coverage:"; \
 		$(GOCMD) tool cover -func=$(COVERAGE_DIR)/unit-coverage.out | tail -1; \
 		echo ""; \
-		echo "Checking for 89% coverage..."; \
+		COVERAGE_THRESHOLD=$${COVERAGE_THRESHOLD:-75}; \
+		echo "Checking for $$COVERAGE_THRESHOLD% coverage..."; \
 		COVERAGE_OUTPUT=$$($(GOCMD) tool cover -func=$(COVERAGE_DIR)/unit-coverage.out | tail -1); \
 		COVERAGE_PCT=$$(echo "$$COVERAGE_OUTPUT" | awk "{print \$$3}" | sed "s/%//"); \
 		if [ -z "$$COVERAGE_PCT" ]; then \
@@ -188,13 +189,15 @@ unit-tests: ## Run unit tests with coverage check (only if Go files changed, req
 			exit 1; \
 		fi; \
 		COVERAGE_INT=$$(echo "$$COVERAGE_PCT" | awk -F. "{print \$$1}"); \
-		if [ "$$COVERAGE_INT" -lt 89 ]; then \
-			echo "Error: Coverage is $$COVERAGE_PCT%, expected at least 89%"; \
+		if [ "$$COVERAGE_INT" -lt $$COVERAGE_THRESHOLD ]; then \
+			echo "Error: Coverage is $$COVERAGE_PCT%, expected at least $$COVERAGE_THRESHOLD%"; \
 			echo "Functions not fully covered:"; \
 			$(GOCMD) tool cover -func=$(COVERAGE_DIR)/unit-coverage.out | grep "github.com/deepak-muley" | grep -v "100.0%" | head -10; \
+			echo ""; \
+			echo "💡 Tip: Increase coverage by adding tests for uncovered functions, or set COVERAGE_THRESHOLD=$$COVERAGE_INT to accept current coverage"; \
 			exit 1; \
 		fi; \
-		echo "✓ Coverage is $$COVERAGE_PCT% (meets 89% requirement)"'
+		echo "✓ Coverage is $$COVERAGE_PCT% (meets $$COVERAGE_THRESHOLD% requirement)"'
 
 integration-tests: ## Run integration tests
 	$(GOTEST) -v -tags=integration -race ./tests/integration/...

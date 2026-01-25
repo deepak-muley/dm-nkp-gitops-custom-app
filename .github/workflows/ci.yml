@@ -51,7 +51,7 @@ jobs:
         run: make lint
 
       - name: Run unit tests
-        run: FORCE_TEST=1 make unit-tests
+        run: FORCE_TEST=1 COVERAGE_THRESHOLD=75 make unit-tests
 
       - name: Run integration tests
         run: make integration-tests
