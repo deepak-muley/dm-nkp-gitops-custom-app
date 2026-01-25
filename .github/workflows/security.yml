@@ -113,7 +113,7 @@ jobs:
       - name: Prepare Dependency-Check args
         id: dc-args
         run: |
-          ARGS="--enable-experimental --scan ./ --log DEBUG"
+          ARGS="--project dm-nkp-gitops-custom-app --enable-experimental --scan ./ --log DEBUG"
           if [ -f "suppression.xml" ]; then
             ARGS="$ARGS --suppression suppression.xml"
             echo "Using suppression.xml file"
