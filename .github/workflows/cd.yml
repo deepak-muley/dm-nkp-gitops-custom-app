@@ -1,12 +1,12 @@
 name: CD
 
 on:
-  # Run CD after CI succeeds (quality gate - best practice)
+  # Run CD after Security Scanning completes successfully (sequential pipeline: CI → Security → CD)
   workflow_run:
-    workflows: ["CI"]
+    workflows: ["Security Scanning"]
     types: [completed]
     branches: [master, main]
-  # Tags can trigger immediately (typically created after CI passes)
+  # Tags can trigger immediately (typically created after CI/Security passes)
   push:
     tags:
       - 'v*'
@@ -23,7 +23,7 @@ env:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-    # Run if CI succeeded (workflow_run) or triggered by tag push (push)
+    # Run if Security succeeded (workflow_run) or triggered by tag push (push)
     if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'push'
     permissions:
       contents: read

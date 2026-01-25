@@ -1,6 +1,12 @@
 name: Security Scanning
 
 on:
+  # Run after CI completes successfully (sequential pipeline)
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [master, main, develop, dev]
+  # Also run on direct pushes and PRs (for immediate feedback)
   push:
     branches: [master, main, develop, dev]
   pull_request:
@@ -22,6 +28,8 @@ jobs:
   codeql:
     name: CodeQL Security Analysis
     runs-on: ubuntu-latest
+    # Only run if CI succeeded (when triggered by workflow_run) or if triggered directly
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: read
       security-events: write
@@ -75,6 +83,8 @@ jobs:
   dependency-check:
     name: OWASP Dependency Check
     runs-on: ubuntu-latest
+    # Only run if CI succeeded (when triggered by workflow_run) or if triggered directly
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: read
       security-events: write
@@ -112,6 +122,8 @@ jobs:
   gosec:
     name: Gosec Security Scanner
     runs-on: ubuntu-latest
+    # Only run if CI succeeded (when triggered by workflow_run) or if triggered directly
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: read
       security-events: write
@@ -135,6 +147,8 @@ jobs:
   grype:
     name: Grype Vulnerability Scan
     runs-on: ubuntu-latest
+    # Only run if CI succeeded (when triggered by workflow_run) or if triggered directly
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: read
       security-events: write
@@ -167,6 +181,8 @@ jobs:
   container-scan:
     name: Container Image Vulnerability Scan
     runs-on: ubuntu-latest
+    # Only run if CI succeeded (when triggered by workflow_run) or if triggered directly
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: read
       security-events: write
@@ -222,6 +238,8 @@ jobs:
   license-check:
     name: License Compliance Check
     runs-on: ubuntu-latest
+    # Only run if CI succeeded (when triggered by workflow_run) or if triggered directly
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -247,10 +265,11 @@ jobs:
   security-summary:
     name: Security Scan Summary
     runs-on: ubuntu-latest
+    # Only run if CI succeeded (when triggered by workflow_run) or if triggered directly
+    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && always()
     permissions:
       contents: read
     needs: [codeql, trivy-fs, dependency-check, gosec, grype]
-    if: always()
     steps:
       - name: Security Scan Summary
         run: |
