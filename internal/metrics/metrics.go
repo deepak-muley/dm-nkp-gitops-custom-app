@@ -83,10 +83,15 @@ func Initialize() error {
 	}
 
 	// Create OTLP metric exporter
-	metricExporter, err := otlpmetricgrpc.New(ctx,
+	// Use TLS by default, insecure only if explicitly enabled (for local/dev)
+	opts := []otlpmetricgrpc.Option{
 		otlpmetricgrpc.WithEndpoint(otlpEndpoint),
-		otlpmetricgrpc.WithInsecure(), // For simplicity, use insecure in local/dev
-	)
+	}
+	// Only use insecure connection if explicitly enabled (for local/dev)
+	if getEnv("OTEL_EXPORTER_OTLP_INSECURE", "false") == "true" {
+		opts = append(opts, otlpmetricgrpc.WithInsecure())
+	}
+	metricExporter, err := otlpmetricgrpc.New(ctx, opts...)
 	if err != nil {
 		return fmt.Errorf("failed to create metric exporter: %w", err)
 	}

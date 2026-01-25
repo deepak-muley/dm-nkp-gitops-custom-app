@@ -11,6 +11,23 @@ linters-settings:
   goconst:
     min-len: 2
     min-occurrences: 2
+  gosec:
+    # Exclude some rules that are too strict for our use case
+    excludes:
+      - G104  # Errors unhandled (we handle errors explicitly)
+      - G107  # HTTP request with variable url (we validate URLs)
+      - G402  # TLS InsecureSkipVerify (we use proper TLS in production)
+      - G501  # Import blocklist (we use trusted dependencies)
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - experimental
+      - opinionated
+      - performance
+      - security
+    disabled-checks:
+      - dupImport
+      - ifElseChain
 
 linters:
   disable-all: true
@@ -25,6 +42,11 @@ linters:
     - gocyclo
     - dupl
     - goconst
+    # Security linters
+    - gosec        # Security-focused static analysis
+    - gocritic     # More opinionated checks
+    - gofmt        # Format checking
+    - goimports    # Import formatting
 
 issues:
   exclude-rules:

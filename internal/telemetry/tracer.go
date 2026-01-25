@@ -37,10 +37,15 @@ func InitializeTracer() error {
 	}
 
 	// Create OTLP trace exporter
-	traceExporter, err := otlptracegrpc.New(ctx,
+	// Use TLS by default, insecure only if explicitly enabled (for local/dev)
+	opts := []otlptracegrpc.Option{
 		otlptracegrpc.WithEndpoint(otlpEndpoint),
-		otlptracegrpc.WithInsecure(),
-	)
+	}
+	// Only use insecure connection if explicitly enabled (for local/dev)
+	if getEnv("OTEL_EXPORTER_OTLP_INSECURE", "false") == "true" {
+		opts = append(opts, otlptracegrpc.WithInsecure())
+	}
+	traceExporter, err := otlptracegrpc.New(ctx, opts...)
 	if err != nil {
 		return fmt.Errorf("failed to create trace exporter: %w", err)
 	}

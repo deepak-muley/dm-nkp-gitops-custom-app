@@ -36,7 +36,9 @@ func New(port string) *Server {
 		mux,
 		"http-server",
 		otelhttp.WithSpanNameFormatter(func(operation string, r *http.Request) string {
-			return fmt.Sprintf("%s %s", r.Method, r.URL.Path)
+			// Sanitize path to prevent injection in span names
+			path := sanitizeForLogging(r.URL.Path)
+			return fmt.Sprintf("%s %s", r.Method, path)
 		}),
 	)
 
@@ -47,6 +49,7 @@ func New(port string) *Server {
 			ReadTimeout:  15 * time.Second,
 			WriteTimeout: 15 * time.Second,
 			IdleTimeout:  60 * time.Second,
+			MaxHeaderBytes: 1 << 20, // 1MB limit on request headers
 		},
 	}
 }
@@ -70,6 +73,15 @@ func handleRoot(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	ctx := r.Context()
 	
+	// Validate request path to prevent path traversal attacks
+	if !validatePath(r.URL.Path) {
+		http.Error(w, "Invalid request path", http.StatusBadRequest)
+		return
+	}
+	
+	// Set security headers
+	setSecurityHeaders(w)
+	
 	// Get span from context for tracing
 	span := trace.SpanFromContext(ctx)
 	tracer := otel.Tracer("dm-nkp-gitops-custom-app/server")
@@ -78,13 +90,19 @@ func handleRoot(w http.ResponseWriter, r *http.Request) {
 	ctx, processSpan := tracer.Start(ctx, "process.request")
 	defer processSpan.End()
 	
+	// Sanitize user input before logging/tracing
+	sanitizedPath := sanitizeForLogging(r.URL.Path)
+	sanitizedURL := sanitizeForLogging(r.URL.String())
+	sanitizedUserAgent := sanitizeForLogging(r.UserAgent())
+	clientIP := getClientIP(r)
+	
 	if span.IsRecording() {
 		span.SetAttributes(
 			attribute.String("http.method", r.Method),
-			attribute.String("http.url", r.URL.String()),
+			attribute.String("http.url", sanitizedURL),
 			attribute.String("http.route", "/"),
-			attribute.String("user_agent", r.UserAgent()),
-			attribute.String("http.client_ip", r.RemoteAddr),
+			attribute.String("user_agent", sanitizedUserAgent),
+			attribute.String("http.client_ip", clientIP),
 		)
 		processSpan.SetAttributes(
 			attribute.String("operation", "root_handler"),
@@ -92,9 +110,9 @@ func handleRoot(w http.ResponseWriter, r *http.Request) {
 		)
 	}
 	
-	// Log request with structured logging
+	// Log request with structured logging (sanitized input)
 	telemetry.LogInfo(ctx, fmt.Sprintf("Received request: method=%s path=%s remote_addr=%s", 
-		r.Method, r.URL.Path, r.RemoteAddr))
+		r.Method, sanitizedPath, clientIP))
 	
 	// Update metrics
 	metrics.IncrementRequestCounter()
@@ -184,16 +202,23 @@ func handleHealth(w http.ResponseWriter, r *http.Request) {
 
 func handleReady(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+	
+	// Set security headers
+	setSecurityHeaders(w)
+	
 	span := trace.SpanFromContext(ctx)
 	tracer := otel.Tracer("dm-nkp-gitops-custom-app/server")
 	
 	ctx, readySpan := tracer.Start(ctx, "readiness.check")
 	defer readySpan.End()
 	
+	// Sanitize user input
+	sanitizedURL := sanitizeForLogging(r.URL.String())
+	
 	if span.IsRecording() {
 		span.SetAttributes(
 			attribute.String("http.method", r.Method),
-			attribute.String("http.url", r.URL.String()),
+			attribute.String("http.url", sanitizedURL),
 			attribute.String("health.check.type", "readiness"),
 		)
 		readySpan.SetAttributes(

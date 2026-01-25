@@ -80,10 +80,15 @@ func initializeOTLPLogger(ctx context.Context, otlpEndpoint, serviceName string)
 	}
 
 	// Standard practice: Use OTLP gRPC exporter for logs
-	logExporter, err := otlploggrpc.New(ctx,
+	// Use TLS if OTEL_EXPORTER_OTLP_INSECURE is not set to "true"
+	opts := []otlploggrpc.Option{
 		otlploggrpc.WithEndpoint(otlpEndpoint),
-		otlploggrpc.WithInsecure(), // Standard: Use TLS in production
-	)
+	}
+	// Only use insecure connection if explicitly enabled (for local/dev)
+	if getEnv("OTEL_EXPORTER_OTLP_INSECURE", "false") == "true" {
+		opts = append(opts, otlploggrpc.WithInsecure())
+	}
+	logExporter, err := otlploggrpc.New(ctx, opts...)
 	if err != nil {
 		return fmt.Errorf("failed to create log exporter: %w", err)
 	}
