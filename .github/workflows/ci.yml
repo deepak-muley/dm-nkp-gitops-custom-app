@@ -7,6 +7,11 @@ on:
     # Run CI on ALL pull requests regardless of target branch
     # This ensures every PR is tested before merging
 
+# Cancel previous CI runs when a new one starts (same branch/PR)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   APP_NAME: dm-nkp-gitops-custom-app
   VERSION: 0.1.0

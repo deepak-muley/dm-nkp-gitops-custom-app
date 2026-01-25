@@ -11,6 +11,13 @@ on:
     tags:
       - 'v*'
 
+# Cancel previous CD runs when a new one starts (same branch/tag)
+# For workflow_run: use the ref from the triggering Security workflow
+# For tag push: use the tag ref
+concurrency:
+  group: cd-${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref }}
+  cancel-in-progress: true
+
 env:
   APP_NAME: dm-nkp-gitops-custom-app
   REGISTRY_BASE: ghcr.io/deepak-muley/dm-nkp-gitops-custom-app
