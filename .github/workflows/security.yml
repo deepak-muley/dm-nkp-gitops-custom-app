@@ -36,6 +36,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # workflow_run: checkout the commit that triggered CI; direct trigger: use default ref
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
@@ -55,12 +58,17 @@ jobs:
   trivy-fs:
     name: Trivy Filesystem Scan
     runs-on: ubuntu-latest
+    # Only run if CI succeeded (when triggered by workflow_run) or if triggered directly
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: read
       security-events: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # workflow_run: checkout the commit that triggered CI; direct trigger: use default ref
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
 
       - name: Run Trivy filesystem scan
         uses: aquasecurity/trivy-action@master
@@ -91,6 +99,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # workflow_run: checkout the commit that triggered CI; direct trigger: use default ref
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
 
       - name: Prepare Dependency-Check args
         id: dc-args
@@ -130,6 +141,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # workflow_run: checkout the commit that triggered CI; direct trigger: use default ref
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
 
       - name: Run Gosec Security Scanner
         uses: securego/gosec@master
@@ -155,6 +169,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # workflow_run: checkout the commit that triggered CI; direct trigger: use default ref
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
 
       - name: Install Grype
         run: |
@@ -190,6 +207,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # workflow_run: checkout the commit that triggered CI; direct trigger: use default ref
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -243,6 +263,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # workflow_run: checkout the commit that triggered CI; direct trigger: use default ref
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
 
       - name: Set up Go
         uses: actions/setup-go@v5
