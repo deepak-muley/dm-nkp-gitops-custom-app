@@ -242,7 +242,7 @@ jobs:
 
       - name: Install cosign
         if: steps.final-digest.outputs.digest != ''
-        uses: sigstore/cosign-installer@v3.10.1
+        uses: sigstore/cosign-installer@v4.0.0
 
       - name: Sign Docker image
         if: steps.final-digest.outputs.digest != ''
